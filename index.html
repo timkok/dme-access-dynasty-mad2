@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>准入王朝 · 医疗福利版 MAD2</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b1f24;--muted:#5b6470;--line:#dde1e6;--accent:#1f6feb;--accent-ink:#fff;--good:#1a7f37;--warn:#9a6700;--bad:#cf222e;--chip:#eef2f6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1216;--panel:#171b21;--ink:#e6e9ed;--muted:#97a1ad;--line:#2a313a;--accent:#4c8dff;--accent-ink:#0b0e12;--good:#3fb950;--warn:#d29922;--bad:#f85149;--chip:#222831}}
+:root[data-theme=dark]{--bg:#0f1216;--panel:#171b21;--ink:#e6e9ed;--muted:#97a1ad;--line:#2a313a;--accent:#4c8dff;--accent-ink:#0b0e12;--good:#3fb950;--warn:#d29922;--bad:#f85149;--chip:#222831}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 10px;display:flex;gap:8px;align-items:center}
+header h1{font-size:15px;margin:0;flex:1;min-width:0}
+header .q{display:block;font-size:12px;font-weight:500;color:var(--accent)}
+main{max-width:1100px;margin:0 auto;padding:10px 10px 96px}
+.note{font-size:12px;color:var(--muted);background:var(--chip);border-radius:6px;padding:6px 9px;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:6px;margin-bottom:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+.kpi .l{font-size:12px;color:var(--muted)}.kpi .v{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}.kpi .s{font-size:11px;color:var(--muted)}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;margin-bottom:10px;border-bottom:1px solid var(--line);scrollbar-width:none}
+nav.tabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);padding:8px 9px;font:inherit;cursor:pointer;white-space:nowrap;min-height:40px}
+nav.tabs button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;min-width:0}
+section.card h2{font-size:15px;margin:0 0 8px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:5px 5px;text-align:left;vertical-align:top}
+.tbl th{color:var(--muted);font-weight:500;font-size:12px}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chip{display:inline-block;padding:1px 6px;border-radius:10px;background:var(--chip);font-size:12px}
+.st-good{color:var(--good)}.st-warn{color:var(--warn)}.st-bad{color:var(--bad)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+label{font-size:13px;color:var(--muted)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;min-width:0;max-width:100%}
+input[type=number]{width:88px}
+button.b{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 11px;cursor:pointer;min-height:38px}
+button.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.event{border:2px solid var(--warn)}
+.event .opt{display:block;width:100%;text-align:left;margin:6px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:8px;font-size:13px;max-width:92vw;z-index:20;display:none}
+footer.bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;justify-content:space-between;z-index:6}
+footer.bar .info{font-size:12px;color:var(--muted);min-width:0}
+.muted{color:var(--muted);font-size:12px}
+.est{font-size:12px;background:var(--chip);border-radius:6px;padding:6px 8px;margin-top:6px;overflow-x:auto}
+.est table{font-size:12px}
+textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px}
+svg.spark{width:100%;height:110px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+pre.out{white-space:pre-wrap;font-size:12px;background:var(--chip);padding:8px;border-radius:6px;margin:6px 0 0}
+@media (max-width:400px){.kpis{grid-template-columns:1fr 1fr}.tbl .hide-s{display:none}.kpi .v{font-size:15px}main{padding:8px 8px 96px}section.card{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>准入王朝 · 医疗福利版<span class="q" id="hq"></span></h1>
+  <button class="b" id="themeBtn" aria-label="切换浅色/深色">◐</button>
+</header>
+<main>
+  <div class="note">你是虚构眼科新药「远澈 AT-731」（DME，长效 Q12W–Q16W，总体非劣效、部分亚组有优势）的美国准入负责人，诊所采购并注射后向保险报销（buy-and-bill），共 12 季。<b>全部公司、payer、GPO、MSO、药品均为虚构；所有商业数字为游戏化估算</b>，仅作游戏与研究用途。</div>
+  <div id="event"></div>
+  <div class="kpis" id="kpis"></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div id="view"></div>
+</main>
+<footer class="bar">
+  <span class="info" id="finfo"></span>
+  <button class="b p" id="advBtn">推进 ▶</button>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="engine.js"></script>
+<script>
+'use strict';
+const KEY = 'mad2_opus55_save_v2';
+let S = null, tab = 'board', selPayer = 'P1';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const M$ = (x) => x == null ? '—' : (x < 0 ? '−' : '') + (Math.abs(x) >= 1e6 ? '$' + (Math.abs(x) / 1e6).toFixed(1) + 'M' : '$' + Math.round(Math.abs(x)).toLocaleString());
+const sd = (x) => x == null ? '—' : (x < 0 ? '−$' : '$') + Math.abs(x).toFixed(0);
+const pct = (x, d = 1) => x == null ? '—' : (x * 100).toFixed(d) + '%';
+function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; t.style.background = bad ? 'var(--bad)' : ''; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2800); }
+function persist() { try { localStorage.setItem(KEY, MAD.save(S)); } catch (e) { toast('本地存档失败：' + e.message, true); } }
+function act(type, params) { try { MAD.act(S, type, params); persist(); render(); toast('已执行'); } catch (e) { persist(); toast(e.message, true); } }
+function stClass(st) { if (!st) return ''; if (['preferred_no_st', 'coding_review_only', 'pa_only'].includes(st)) return 'st-good'; if (['step_aflibercept_any', 'step_bev'].includes(st)) return 'st-warn'; return 'st-bad'; }
+(function () { const t = localStorage.getItem(KEY + '_theme'); if (t) document.documentElement.dataset.theme = t; })();
+$('themeBtn').onclick = () => { const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); const nx = cur === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = nx; localStorage.setItem(KEY + '_theme', nx); };
+function init() { const raw = localStorage.getItem(KEY); if (raw) { try { S = MAD.load(raw); } catch (e) { S = null; } } if (!S) { S = MAD.newGame(Math.floor(Math.random() * 1e9) + 1); persist(); } render(); }
+
+const TABS = [['board', '局面'], ['contracts', '合同与预估'], ['levers', '定价与投资'], ['ledger', 'ASP 账本'], ['query', '病例查询'], ['history', '历史'], ['log', '日志'], ['save', '存档/新局']];
+function render() {
+  const v = MAD.snapshot(S);
+  $('hq').textContent = v.over ? '已结束 · 种子 ' + v.seed : `第 ${v.quarter} 季（${v.cal}）· 种子 ${v.seed}`;
+  if (v.event) {
+    $('event').innerHTML = `<section class="card event"><h2>⚠ ${esc(v.event.title)}</h2><div>${esc(v.event.desc)}</div>${v.event.options.map(o => `<button class="b opt" data-ev="${o.key}">[${o.key}] ${esc(o.label)}</button>`).join('')}<div class="muted">处理事件后才能推进。</div></section>`;
+    $('event').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => act('resolveEvent', { option: b.dataset.ev }));
+  } else $('event').innerHTML = '';
+  const L = v.last;
+  const k = [
+    ['患者份额', L ? pct(L.share) : '—', '按患者'], ['针数份额', L ? pct(L.unitShare) : '—', '按注射针数'],
+    ['诊所每针利润', L ? sd(L.avgPlayerMargin) : '—', '报销 − 净采购成本'], ['无需 ST 患者', L ? pct(L.noStRatio) : '—', '全市场需治疗 DME 患者'],
+    ['支付基础', v.aspPay == null ? 'WAC 代理' : '$' + v.aspPay.toFixed(0), v.aspBasis], ['累计净收入', M$(v.cum.net), '毛收入 − 全部折让'],
+    ['本年预算剩余', M$(v.budgetFree), '运营+研究，年 ' + M$(v.budgetAnnual)], ['编码', v.jcode.startsWith('永久') ? '永久 J-code' : '临时编码', v.jcode]
+  ];
+  $('kpis').innerHTML = k.map(([l, val, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${val}</div><div class="s">${esc(s)}</div></div>`).join('');
+  $('tabs').innerHTML = TABS.map(([id, n]) => `<button class="${tab === id ? 'on' : ''}" data-t="${id}">${n}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+  $('view').innerHTML = VIEWS[tab](v);
+  (BIND[tab] || (() => {}))(v);
+  $('advBtn').disabled = v.over || !!v.event;
+  $('advBtn').textContent = v.over ? '已结束' : (v.quarter === 12 ? '结算 Q12 ▶' : `结算 Q${v.quarter} ▶`);
+  $('finfo').textContent = v.event ? '先处理事件' : (v.over ? `综合得分 ${v.final.score.toFixed(1)}` : `WAC $${v.wac.toFixed(0)} · 代表 ${v.reps} · 报销中心 ${v.hub} 级`);
+}
+const VIEWS = {
+  board(v) {
+    let h = '';
+    if (v.final) {
+      const f = v.final, m = f.metrics;
+      h += `<section class="card"><h2>🏁 结算：${f.score.toFixed(1)} / 100</h2><div class="scroll"><table class="tbl"><tr><th>指标</th><th class="n">数值</th><th class="n">分</th></tr>
+      <tr><td>累计净贡献（净收入 − 运营/研究）</td><td class="n">${M$(m.cumContribution)}</td><td class="n">${f.parts.revenue.toFixed(1)}/40</td></tr>
+      <tr><td>Q12 患者份额（针数份额 ${pct(m.endUnitShare)}）</td><td class="n">${pct(m.endShare)}</td><td class="n">${f.parts.share.toFixed(1)}/25</td></tr>
+      <tr><td>诊所每针利润（按本品针数加权）</td><td class="n">${sd(m.avgClinicMargin)}</td><td class="n">${f.parts.margin.toFixed(1)}/15</td></tr>
+      <tr><td>无需 ST 患者（12 季平均）</td><td class="n">${pct(m.avgNoStRatio)}</td><td class="n">${f.parts.noSt.toFixed(1)}/20</td></tr></table></div>
+      <div class="muted">累计净收入 ${M$(m.cumNet)}；平均支付 ASP ${m.avgPaymentAsp ? '$' + m.avgPaymentAsp.toFixed(0) : '—'}（${m.aspQuarters} 季公布值，${m.wacProxyQuarters} 季 WAC 代理不计）。</div></section>`;
+    }
+    h += `<section class="card"><h2>Payer：远澈计划层状态（点行看依据）</h2><div class="scroll"><table class="tbl"><tr><th>Payer</th><th class="hide-s">业务线/原型</th><th class="n">报销/针</th><th>状态</th></tr>`;
+    for (const p of v.payers) {
+      const d = p.decision;
+      h += `<tr data-p="${p.id}" style="cursor:pointer${selPayer === p.id ? ';background:var(--chip)' : ''}"><td>${esc(p.name)}${p.contract ? ` <span class="chip">返利 ${Math.round(p.contract.rebate * 100)}%</span>` : ''}</td><td class="hide-s">${p.lob} · ${p.archetype}</td><td class="n">$${p.reimbursement.toFixed(0)}</td><td class="${stClass(d && d.status)}">${esc(p.statusLabel)}${d && d.pa === true ? ' · PA' : ''}${d && d.st_detail && d.st_detail.applies_to === 'new_patients_only' ? ' · ST 仅新启用' : ''} <span class="chip">${d ? d.evidence_tag : ''}</span></td></tr>`;
+    }
+    h += `</table></div>`;
+    const sp = v.payers.find(p => p.id === selPayer);
+    if (sp && sp.decision) { const d = sp.decision; h += `<div class="est"><b>${esc(sp.name)}</b> → ${esc(MAD.STATUS_LABEL[d.status])}（置信度 ${d.confidence}，${d.evidence_tag}）<br>${esc(d.logic)}<br>前置：${esc((d.prerequisites || []).join('；') || '无')}<br>豁免：${esc((d.exceptions || []).join('；') || '无')}<br>剂量：${esc(d.dose_limits || '—')}；续用：${esc(d.continuation || '—')}<br>优选门槛：${sp.prefThreshold == null ? '当前无可达门槛' : pct(sp.prefThreshold, 0)}</div>`; }
+    h += `</section><section class="card"><h2>诊所渠道（buy-and-bill）</h2><div class="scroll"><table class="tbl"><tr><th>渠道</th><th class="n">份额</th><th class="n">预期净采购</th><th class="n hide-s">发票折扣</th><th class="n hide-s">预期补足</th><th class="n hide-s">预期MSO返利</th><th class="n">满意度</th></tr>`;
+    for (const c of v.channels) h += `<tr><td>${esc(c.name)}${c.msoContract ? (c.msoStatus && c.msoStatus.protocolSuspended ? ' <span class="chip st-bad">首选暂停</span>' : ' <span class="chip">协议首选</span>') : ''}</td><td class="n">${pct(c.share)}</td><td class="n">$${c.expAcq.toFixed(0)}</td><td class="n hide-s">${pct(c.invoiceDisc)}</td><td class="n hide-s">${pct(c.expectedTrueUp)}</td><td class="n hide-s">${pct(c.expectedMsoRebate)}</td><td class="n">${c.satisfaction.toFixed(0)}</td></tr>`;
+    h += `</table></div><div class="muted">GPO 先按最低档开票，季末按当季实际达到的档位补足；MSO 返利只在集团内份额达到当季目标时兑现。诊所按上季兑现情况形成预期。</div></section>`;
+    if (L()) { const r = L(); h += `<section class="card"><h2>上季（Q${r.q}）毛到净</h2><div class="scroll"><table class="tbl"><tr><td>毛收入（WAC × 针数）</td><td class="n">${M$(r.gross)}</td></tr>${Object.entries({ promptPay: '即付折扣（计入 ASP）', gpoInvoiceDiscount: 'GPO 发票折扣（计入 ASP）', gpoTrueUpRebate: 'GPO 达标补足（计入 ASP）', gpoAdminFee: 'GPO 管理费（BFSF，不计入·待核实）', msoRebate: 'MSO 返利（达标兑现，计入 ASP）', payerRebate: 'payer 返利（默认不计入 ASP·待核实）', medicaidRebate: `Medicaid 返利（${pct(r.medicaidRebatePct)}）`, distributionFee: '分销服务费（BFSF）', inflationRebate: 'Part B 通胀返利（简化）' }).map(([k2, n]) => `<tr><td>− ${n}</td><td class="n">${M$(r.allowances[k2])}</td></tr>`).join('')}<tr><td><b>= 净收入</b></td><td class="n"><b>${M$(r.net)}</b></td></tr><tr><td>运营/研究（代表 ${M$(r.spend.reps)}，报销中心 ${M$(r.spend.hub)}，研究与事件 ${M$(r.spend.researchAndEvents)}）</td><td class="n">${M$(r.spendTotal)}</td></tr></table></div></section>`; }
+    return h;
+    function L() { return v.last; }
+  },
+  contracts(v) {
+    let h = `<section class="card"><h2>GPO（4 季；按实际达标补足）</h2>`;
+    for (const g of v.gpos) h += `<div class="row"><b>${esc(g.name)}</b><span class="chip">${g.basis === 'share' ? '按份额' : '按季度针数'}：${g.thresholds.map(t => g.basis === 'share' ? pct(t, 0) : t).join(' / ')}</span>${g.contract ? `<span class="chip">已签 ${g.contract.level} 至 Q${g.contract.startQ + g.contract.term - 1}</span>` : ''}</div><div class="row"><select id="gl_${g.id}">${Object.entries(MAD.GPO_LEVELS).map(([l, a]) => `<option value="${l}">${l} ${a.map(x => pct(x, 0)).join('/')}</option>`).join('')}</select><button class="b" data-est="gpo" data-id="${g.id}">预估</button><button class="b p" data-sign="gpo" data-id="${g.id}" ${g.contract || v.over ? 'disabled' : ''}>签约</button></div><div id="est_gpo_${g.id}"></div>`;
+    h += `</section><section class="card"><h2>MSO 份额合同（8 季；达标才兑现）</h2>`;
+    for (const m of v.msos) h += `<div class="row"><b>${esc(m.name)}</b>${m.pe ? '<span class="chip">私募·并购扩张</span>' : ''}<span class="chip">份额 ${pct(m.share)}</span><span class="chip">最低返利 ${pct(m.minRebate, 0)}</span>${m.contract ? `<span class="chip">已签 ${pct(m.contract.rebate, 0)}，目标 ${pct(m.contract.shareTarget, 0)}，未达标 ${m.status.misses} 季</span>` : ''}</div><div class="row"><label>返利%</label><input type="number" inputmode="decimal" id="mr_${m.id}" min="${m.minRebate * 100}" max="40" step="1" value="${Math.round((m.contract ? m.contract.rebate + 0.01 : m.minRebate) * 100)}"><label>目标%</label><input type="number" inputmode="decimal" id="mt_${m.id}" min="10" max="60" step="1" value="25"><button class="b" data-est="mso" data-id="${m.id}">预估</button><button class="b p" data-sign="mso" data-id="${m.id}" ${v.over ? 'disabled' : ''}>${m.contract ? '上调返利' : '签约'}</button></div><div id="est_mso_${m.id}"></div>`;
+    h += `<div class="muted">目标从 8% 起每季 +4pt 直至所签目标；连续 2 季未达标则协议首选暂停。</div></section><section class="card"><h2>Payer 医疗福利返利（次要，8 季）</h2>`;
+    for (const p of v.payers.filter(x => x.lob !== 'FFS')) h += `<div class="row"><b>${esc(p.name)}</b><span class="chip">${p.prefThreshold == null ? '无可达门槛' : '门槛 ' + pct(p.prefThreshold, 0)}</span>${p.contract ? `<span class="chip">已签 ${pct(p.contract.rebate, 0)}</span>` : ''}</div><div class="row"><label>返利%</label><input type="number" inputmode="decimal" id="pr_${p.id}" min="1" max="40" value="${Math.round((p.prefThreshold || 0.1) * 100)}"><button class="b" data-est="payer" data-id="${p.id}">预估</button><button class="b p" data-sign="payer" data-id="${p.id}" ${p.contract || v.over ? 'disabled' : ''}>签约</button></div><div id="est_payer_${p.id}"></div>`;
+    return h + `<div class="muted">预估 = “现在签” vs “维持现状”，本季至随后两季（截至 Q12），共用随机路径，不改存档。</div></section>`;
+  },
+  levers(v) {
+    let h = `<section class="card"><h2>WAC</h2><div class="row"><input type="number" inputmode="decimal" id="wac" min="800" max="4000" step="50" value="${Math.round(v.wac)}"><button class="b" id="estPrice">预估</button><button class="b p" id="setPrice" ${v.canSetPrice ? '' : 'disabled'}>调价</button></div><div class="muted">仅第 1、5、9 季可调，年涨幅 ≤10%。</div><div id="est_price"></div></section>`;
+    h += `<section class="card"><h2>报销支持中心与代表（计入年度预算）</h2><div class="row"><select id="hub">${[0, 1, 2, 3].map(l => `<option value="${l}" ${l === v.hub ? 'selected' : ''}>${l} 级（${M$(MAD.CONFIG.hubCost[l])}/季）</option>`).join('')}</select><button class="b p" id="setHub">设定</button></div><div class="row"><label>代表</label><input type="number" inputmode="numeric" id="reps" min="0" max="250" step="5" value="${v.reps}"><button class="b" id="estReps">预估</button><button class="b p" id="setReps">设定</button></div><div id="est_reps"></div><div class="muted">本年剩余预算 ${M$(v.budgetFree)}（已扣除本年剩余季度的代表与报销中心费用）。当季生效。</div></section>`;
+    h += `<section class="card"><h2>证据投资（立即扣预算，完成季起生效）</h2><div class="scroll"><table class="tbl"><tr><th>项目</th><th class="n">成本</th><th class="n">周期</th><th>状态</th><th></th></tr>`;
+    for (const e of v.evidence) h += `<tr><td>${esc(e.name)}</td><td class="n">${M$(e.cost)}</td><td class="n">${e.quarters} 季</td><td>${e.state ? (e.state.doneQ <= v.quarter ? '<span class="st-good">已生效</span>' : `Q${e.state.doneQ} 生效`) : '—'}</td><td><button class="b" data-inv="${e.key}" ${e.state || v.over ? 'disabled' : ''}>投资</button></td></tr>`;
+    return h + `</table></div></section>`;
+  },
+  ledger(v) {
+    let h = `<section class="card"><h2>ASP 账本：成交季 → 实际报销季</h2><div class="scroll"><table class="tbl"><tr><th>成交季</th><th class="n">成交 ASP</th><th>→ 报销季</th></tr>`;
+    for (const l of v.aspLedger) h += `<tr><td>Q${l.salesQ}（${l.salesCal}）</td><td class="n">${l.aspSales == null ? '—' : '$' + l.aspSales.toFixed(2)}</td><td>Q${l.paymentQ}（${l.paymentCal}）${l.inGame ? '' : ' <span class="muted">Q12 之后</span>'}</td></tr>`;
+    h += `</table></div><div class="muted">ASP = WAC − (即付 + GPO 发票折扣 + GPO 补足 + 已兑现 MSO 返利 [+ payer 返利，默认不计]) / 针数。Q1–Q2 无公布 ASP，Medicare 按 WAC+3%。</div></section>`;
+    if (v.last && v.last.biosimRules) { h += `<section class="card"><h2>生物类似药 Medicare 加成（Q${v.last.q}）</h2>${Object.entries(v.last.biosimRules).map(([k, r]) => `<div class="muted"><b>${esc(MAD.PRODUCTS[k].name)}</b>：${esc(r.note)}</div>`).join('')}<div class="muted">规则依据：CMS Biosimilar FAQ（2022-10）——合格者为自身 ASP + 参照药 ASP×8%，否则 ×6%；5 年期自首次按 ASP 支付季起，须在 2027-12-31 前首次按 ASP 支付。日历假设 Q1 = 2027Q1。</div></section>`; }
+    return h;
+  },
+  query() {
+    const opt = (arr, sel) => arr.map(x => `<option ${x === sel ? 'selected' : ''}>${x}</option>`).join('');
+    return `<section class="card"><h2>病例查询：decide()</h2>
+    <div class="row"><select id="qa">${opt(['PERSP-01', 'PERSP-02', 'PERSP-03', 'PERSP-04', 'PERSP-05', 'PERSP-06'])}</select><select id="ql">${opt(['Commercial', 'Medicare Advantage', 'Managed Medicaid', 'Traditional Medicare FFS'], 'Medicare Advantage')}</select></div>
+    <div class="row"><select id="qc">${opt(['novel_long_acting', 'compounded_bevacizumab', 'aflibercept_2mg', 'aflibercept_high_dose', 'dual_target_antibody', 'aflibercept_biosimilar_a', 'aflibercept_biosimilar_b', 'aflibercept_biosimilar_c', 'ranibizumab', 'ranibizumab_biosimilar'])}</select><select id="qd">${opt(['true', 'false', 'Unknown'])}</select><label>签约</label><select id="qk">${opt(['false', 'true'])}</select><label>季</label><input type="number" id="qq" value="4" min="1" max="12"></div>
+    <div class="row"><label>同药距今天数</label><input type="number" id="qdays" placeholder="空=未提供"><label>记录完整</label><select id="qh">${opt(['', 'true', 'false', 'Unknown'])}</select></div>
+    <div class="row"><label>视力</label><input id="qb" placeholder="如 20/50" style="width:90px"><label>短缺前置药</label><select id="qs">${opt(['', 'compounded_bevacizumab', 'aflibercept_2mg', 'aflibercept_high_dose', 'aflibercept_biosimilar_a'])}</select><button class="b p" id="qgo">判断</button></div>
+    <pre class="out" id="qout">只填前 6 项输出计划层规则；填任一患者字段输出患者级结论。MA 回溯窗口 365 天（含第 365 天）。</pre></section>`;
+  },
+  history() {
+    const H = S.history;
+    if (!H.length) return `<section class="card"><h2>历史</h2><div class="muted">还没有结算过的季度。</div></section>`;
+    const spark = (vals, fmt) => { const max = Math.max(...vals, 1e-9), min = Math.min(...vals, 0); const y = (x) => 100 - ((x - min) / (max - min || 1)) * 85; const xx = (i) => (i / 11) * 300 + 10; return `<svg class="spark" viewBox="0 0 320 110" role="img"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${vals.map((x, i) => xx(i) + ',' + y(x)).join(' ')}"/>${vals.map((x, i) => `<circle cx="${xx(i)}" cy="${y(x)}" r="2.5" fill="var(--accent)"><title>Q${i + 1}: ${fmt(x)}</title></circle>`).join('')}</svg>`; };
+    let h = `<div class="grid2"><section class="card"><h2>患者份额</h2>${spark(H.map(r => r.share), x => pct(x))}</section><section class="card"><h2>诊所每针利润</h2>${spark(H.map(r => r.avgPlayerMargin), sd)}</section></div>`;
+    h += `<section class="card"><h2>逐季</h2><div class="scroll"><table class="tbl"><tr><th>季</th><th class="n">支付ASP</th><th class="n">患者%</th><th class="n">针数%</th><th class="n">每针利润</th><th class="n">无ST</th><th class="n">净收入</th></tr>`;
+    for (const r of H) h += `<tr><td>Q${r.q}</td><td class="n">${r.aspPay == null ? 'WAC' : '$' + r.aspPay.toFixed(0)}</td><td class="n">${pct(r.share)}</td><td class="n">${pct(r.unitShare)}</td><td class="n">${sd(r.avgPlayerMargin)}</td><td class="n">${pct(r.noStRatio)}</td><td class="n">${M$(r.net)}</td></tr>`;
+    return h + `</table></div></section>`;
+  },
+  log() { return `<section class="card"><h2>日志</h2>${S.log.slice().reverse().map(l => `<div><span class="chip">Q${l.q}</span> ${esc(l.msg)}</div>`).join('')}</section>`; },
+  save(v) {
+    return `<section class="card"><h2>存档</h2><div class="muted">每次操作自动存到本机浏览器（localStorage）。可导出文本，在命令行用 --save 继续。</div><div class="row"><button class="b" id="exp">导出文本</button><button class="b" id="dl">下载 .json</button><button class="b" id="imp">从文本导入</button></div><textarea id="saveTxt" placeholder="导出的存档文本；或粘贴存档后点导入"></textarea></section>
+    <section class="card"><h2>新局</h2><div class="row"><label>种子</label><input type="number" id="seed" value="${v.seed}"><button class="b p" id="newG">新开一局</button></div><div class="row"><select id="strat">${Object.entries(MAD.STRATEGIES).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select><button class="b" id="auto">固定策略自动跑完</button></div></section>`;
+  }
+};
+function showEst(el, e) {
+  const rows = e.rows.map(r => `<tr><td>Q${r.q}</td><td class="n">${sd(r.statusQuo.aspPay)}→${sd(r.signNow.aspPay)}</td><td class="n">${sd(r.statusQuo.clinicMargin)}→${sd(r.signNow.clinicMargin)}</td><td class="n">${M$(r.delta.net)}</td></tr>`).join('');
+  $(el).innerHTML = `<div class="est"><table class="tbl"><tr><th>季</th><th class="n">支付ASP 维持→签</th><th class="n">每针利润 维持→签</th><th class="n">Δ净收入</th></tr>${rows}</table>合计 Δ净收入 ${M$(e.totalNetDelta)}<br><span class="muted">${esc(e.note)}</span></div>`;
+}
+function tryEst(el, type, params) { try { showEst(el, MAD.estimate(S, type, params)); } catch (e) { $(el).innerHTML = `<div class="est st-bad">${esc(e.message)}</div>`; } }
+const BIND = {
+  board() { document.querySelectorAll('[data-p]').forEach(r => r.onclick = () => { selPayer = r.dataset.p; render(); }); },
+  contracts() {
+    const params = (kind, id) => kind === 'gpo' ? ['signGpo', { gpo: id, level: $('gl_' + id).value }] : kind === 'mso' ? ['signMso', { mso: id, rebate: Number($('mr_' + id).value) / 100, shareTarget: Number($('mt_' + id).value) / 100 }] : ['signPayer', { payer: id, rebate: Number($('pr_' + id).value) / 100 }];
+    document.querySelectorAll('[data-est]').forEach(b => b.onclick = () => { const [t, p] = params(b.dataset.est, b.dataset.id); tryEst(`est_${b.dataset.est}_${b.dataset.id}`, t, p); });
+    document.querySelectorAll('[data-sign]').forEach(b => b.onclick = () => { const [t, p] = params(b.dataset.sign, b.dataset.id); act(t, p); });
+  },
+  levers() {
+    $('setPrice').onclick = () => act('setPrice', { wac: Number($('wac').value) });
+    $('estPrice').onclick = () => tryEst('est_price', 'setPrice', { wac: Number($('wac').value) });
+    $('setHub').onclick = () => act('setHub', { level: Number($('hub').value) });
+    $('setReps').onclick = () => act('setReps', { count: Number($('reps').value) });
+    $('estReps').onclick = () => tryEst('est_reps', 'setReps', { count: Number($('reps').value) });
+    document.querySelectorAll('[data-inv]').forEach(b => b.onclick = () => act('invest', { type: b.dataset.inv }));
+  },
+  query() {
+    $('qgo').onclick = () => {
+      const patient = {}; let any = false;
+      for (const [k, id] of [['same_drug_days_ago', 'qdays'], ['history_complete', 'qh'], ['bcva_snellen', 'qb'], ['prerequisite_shortage', 'qs']]) { const v = $(id).value.trim(); if (v !== '') { patient[k] = v; any = true; } }
+      const d = MAD.decide({ archetype: $('qa').value, lob: $('ql').value }, { category: $('qc').value, has_dme_indication: $('qd').value }, Number($('qq').value), { contracted: $('qk').value, patient: any ? patient : null });
+      $('qout').textContent = `status: ${d.status}\npa: ${d.pa}   st: ${d.st}   confidence: ${d.confidence}   tag: ${d.evidence_tag}\n获批 DME 适应症: ${d.dme_indicated}   可作超说明书前置: ${d.offlabel_prerequisite}\nprerequisites: ${JSON.stringify(d.prerequisites)}\n${d.logic}`;
+    };
+  },
+  save() {
+    $('exp').onclick = () => { $('saveTxt').value = MAD.save(S); $('saveTxt').select(); toast('已导出到文本框'); };
+    $('dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([MAD.save(S)], { type: 'application/json' })); a.download = `mad2_save_seed${S.seed}_q${S.quarter}.json`; a.click(); };
+    $('imp').onclick = () => { try { S = MAD.load($('saveTxt').value.trim()); persist(); tab = 'board'; render(); toast('已导入'); } catch (e) { toast('导入失败：' + e.message, true); } };
+    $('newG').onclick = () => { S = MAD.newGame(Number($('seed').value) || 1); persist(); tab = 'board'; render(); toast('新局开始'); };
+    $('auto').onclick = () => { S = MAD.autoPlay(Number($('seed').value) || 1, $('strat').value); persist(); tab = 'board'; render(); toast('已自动跑完'); };
+  }
+};
+$('advBtn').onclick = () => { try { const r = MAD.advance(S); persist(); render(); toast(`Q${r.q}：患者份额 ${pct(r.share)}，净收入 ${M$(r.net)}`); window.scrollTo({ top: 0 }); } catch (e) { toast(e.message, true); } };
+init();
+</script>
+</body>
+</html>
